@@ -1,0 +1,48 @@
+FULL GAME PERFORMANCE OPTIMIZATION + BORDER EXPANSION FIX
+
+Goal:
+Reduce FPS lag to 0 even on low-spec devices while keeping visuals identical, AND fix territory expansion glow delay.
+
+Required optimizations:
+
+1) Border Glow Update Fix:
+- Replace expensive blur/glow calculation with GPU shader or pre-computed glow texture.
+- Update border glow instantly when region expands — no frame-by-frame morphing.
+- Expand territory edges using vector outline masks instead of per-pixel flood fill.
+- Cache region edge points so animation only interpolates glow alpha, not recomputes geometry.
+
+2) Rendering Pipeline Rewrite for FPS:
+- Move map and border drawing to **single WebGL / Canvas draw cycle** instead of multiple repaint layers.
+- Combine UI overlay elements using batching instead of independent DOM elements.
+- Reduce DOM reflow by converting dynamic UI numbers (troops, gold, time) to canvas-drawn text.
+
+3) Map Bin Data Optimization:
+- Decode .bin once and convert to lightweight sectors/tiles, cache result in memory.
+- Replace per-frame terrain sampling with static buffer textures.
+- Store region heatmap colors in a lookup array instead of computing each frame.
+
+4) GPU efficiency improvements:
+- Use instancing for repeated icons/dots.
+- Convert glowing coastline effect to shader edge detection instead of pixel blur.
+- Stop redrawing entire map on zoom — redraw only viewport tiles.
+
+5) UI performance:
+- Convert panels to canvas or WebGL HUD instead of HTML CSS layers.
+- Debounce UI layout updates to once per 200ms rather than every frame.
+
+6) Territory Border Animation rewrite:
+- When expanding, apply a simple tween on glow opacity + gradient size.
+- Border glow should be pre-rendered and applied as additive overlay, NOT pixel-traced each update.
+- Do not recompute coastline glow; treat borders and coast glow as 2 static textures updated only when world state changes.
+
+7) Multi-platform sync:
+- Ensure everything runs smoothly on low RAM devices and phones.
+- Budget CPU/GPU usage so main loop never exceeds 8ms/frame.
+
+8) Performance testing requirements:
+- Target 60fps low-end device.
+- Drop CPU consumption to below 25%.
+- Memory footprint should not exceed 300MB.
+
+Do NOT change gameplay logic, UI style, map visuals, leaderboards,
+or region mechanics — only overhaul rendering + glow performance.
